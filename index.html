@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NOVENTA AMP</title>
+  <link rel="icon" id="tab-icon" href="data:,">
+  <!-- base.css = layout. skin.css = the look (this is the one to reskin). -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/skin.css">
+</head>
+<body>
+
+  <!-- Page background: two layers so one can fade out while the other fades in -->
+  <div class="backgrounds" aria-hidden="true">
+    <div class="bg-layer"></div>
+    <div class="bg-layer"></div>
+  </div>
+
+  <!-- Empty decorative layer for Phase 2 art (hidden on phones) -->
+  <div class="decor-layer" aria-hidden="true"></div>
+
+  <!-- Start screen: this click also unlocks audio on phones -->
+  <button type="button" class="start-screen" id="start">
+    <img class="start-image" id="start-image" alt="" hidden>
+    <span class="start-text" id="start-text">CLICK TO START</span>
+    <span class="start-note" id="start-note" hidden></span>
+  </button>
+
+  <!-- "inert" keeps the player unreachable until the start screen is clicked -->
+  <main class="stage" id="stage" inert>
+
+    <section class="player" id="player" data-state="stopped" aria-label="Music player">
+
+      <!-- THE DECK: title bar, screen, seek bar, transport -->
+      <div class="deck panel">
+
+        <!-- Title bar (minimize and close are decoration only) -->
+        <header class="title-bar">
+          <h1 class="title-text" id="player-name">NOVENTA AMP</h1>
+          <div class="window-buttons" aria-hidden="true">
+            <span class="window-button"><svg viewBox="0 0 10 10"><path d="M1 7h8v2H1z"/></svg></span>
+            <span class="window-button"><svg viewBox="0 0 10 10"><path d="M1 2.4 2.4 1 5 3.6 7.6 1 9 2.4 6.4 5 9 7.6 7.6 9 5 6.4 2.4 9 1 7.6 3.6 5z"/></svg></span>
+          </div>
+        </header>
+
+        <div class="screen-row">
+          <!-- LCD display -->
+          <div class="lcd">
+            <div class="lcd-status" aria-hidden="true">
+              <svg class="status-icon status-playing" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>
+              <svg class="status-icon status-paused" viewBox="0 0 10 10"><path d="M1.5 1H4v8H1.5zM6 1h2.5v8H6z"/></svg>
+              <svg class="status-icon status-stopped" viewBox="0 0 10 10"><path d="M1.5 1.5h7v7h-7z"/></svg>
+            </div>
+
+            <button type="button" class="lcd-time" id="time">
+              <span class="sr-only" id="time-label">Elapsed time, press to show remaining</span>
+              <span id="time-value">00:00</span>
+            </button>
+
+            <!-- Small readouts: track number, sound quality, full song or preview -->
+            <div class="lcd-info" aria-hidden="true">
+              <span>TRK <b class="lcd-chip" id="info-track">1</b></span>
+              <span>KBPS <b class="lcd-chip" id="info-kbps">--</b></span>
+              <span class="lcd-type" id="info-type">FULL</span>
+            </div>
+
+            <canvas class="visualizer" id="visualizer" aria-hidden="true"></canvas>
+
+            <!-- The text is there twice so the scroll loops with no gap -->
+            <div class="marquee" aria-hidden="true">
+              <span class="marquee-copy"></span>
+              <span class="marquee-copy"></span>
+            </div>
+
+            <!-- Announces track changes and errors to screen readers -->
+            <p class="sr-only" id="announcer" role="status"></p>
+          </div>
+
+          <!-- Column beside the screen: cover art, and the EQ button on phones -->
+          <div class="side">
+            <div class="cover-frame"><img class="cover" id="cover" alt="" hidden></div>
+            <button type="button" class="button eq-toggle" id="eq-toggle" aria-expanded="false" aria-controls="eq-panel" aria-label="Show equalizer and balance">EQ</button>
+          </div>
+        </div>
+
+        <!-- Seek bar -->
+        <div class="seek-row">
+          <input type="range" class="slider" id="seek" min="0" max="1000" step="5" value="0" aria-label="Seek" disabled>
+        </div>
+
+        <!-- Round buttons and volume -->
+        <div class="transport">
+          <div class="controls">
+            <button type="button" class="button round" id="btn-prev" aria-label="Previous track">
+              <svg viewBox="0 0 16 16"><path d="M9 3v10L2 8zM15 3v10L8 8z"/></svg>
+            </button>
+            <button type="button" class="button round" id="btn-play" aria-label="Play">
+              <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>
+            </button>
+            <button type="button" class="button round" id="btn-pause" aria-label="Pause">
+              <svg viewBox="0 0 16 16"><path d="M3 3h4v10H3zM9 3h4v10H9z"/></svg>
+            </button>
+            <button type="button" class="button round" id="btn-stop" aria-label="Stop">
+              <svg viewBox="0 0 16 16"><path d="M3 3h10v10H3z"/></svg>
+            </button>
+            <button type="button" class="button round" id="btn-next" aria-label="Next track">
+              <svg viewBox="0 0 16 16"><path d="M1 3l7 5-7 5zM7 3l7 5-7 5z"/></svg>
+            </button>
+          </div>
+          <div class="volume">
+            <label for="volume">
+              <span class="sr-only">Volume</span>
+              <svg class="speaker" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5.500h3L8 2v12L4 10.500H1zM10 5l1-1c2 2 2 6 0 8l-1-1c1.300-1.500 1.300-4.500 0-6zM12.300 2.700l1-1c3.200 3.400 3.200 9.200 0 12.600l-1-1c2.500-2.900 2.500-7.700 0-10.600z"/></svg>
+            </label>
+            <input type="range" class="slider" id="volume" min="0" max="100" step="1" value="80">
+          </div>
+        </div>
+      </div>
+
+      <!-- THE DRAWER: balance + equalizer (opens with the EQ button on phones) -->
+      <div class="eq-panel" id="eq-panel">
+        <h2 class="drawer-tab">EQUALIZER</h2>
+        <div class="eq-side">
+          <div class="balance">
+            <label for="balance"><span class="sr-only">Balance</span><span aria-hidden="true">L</span></label>
+            <input type="range" class="slider" id="balance" min="-100" max="100" step="1" value="0">
+            <span aria-hidden="true">R</span>
+          </div>
+          <button type="button" class="button button-small" id="eq-power" aria-pressed="true" aria-label="Equalizer">ON</button>
+          <button type="button" class="button button-small" id="eq-reset" aria-label="Reset equalizer to flat">RESET</button>
+        </div>
+        <div class="eq-main">
+          <div class="eq-scale" aria-hidden="true"><span>+12</span><span>0</span><span>-12</span></div>
+          <!-- The 10 band sliders are added here by ui.js -->
+          <div class="eq-bands" id="eq-bands"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Playlist (filled in from config.js) -->
+    <section class="panel" aria-labelledby="playlist-title">
+      <div class="title-bar"><h2 class="title-text" id="playlist-title">PLAYLIST</h2></div>
+      <ol class="playlist" id="playlist"></ol>
+    </section>
+
+    <!-- Links (filled in from config.js) -->
+    <nav class="links panel" id="links" aria-label="Links"></nav>
+  </main>
+
+  <!-- Order matters: settings, then engine, then visualizer, then the wiring -->
+  <script src="js/config.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
