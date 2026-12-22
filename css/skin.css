@@ -1,0 +1,356 @@
+/* ============================================================
+   SKIN.CSS: the look (chrome, glass and gel, early-2000s style)
+   Part 1 is the list of colors, fonts and materials. Start there:
+   changing a value updates it everywhere it is used.
+   Part 2 applies those values to the page.
+   ============================================================ */
+
+/* Fonts are stored locally. Their licenses are in assets/fonts. */
+@font-face {
+  font-family: "VT323";
+  src: url("../assets/fonts/VT323-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Silkscreen";
+  src: url("../assets/fonts/Silkscreen-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* ============================================================
+   PART 1: VALUES TO EDIT
+   ============================================================ */
+:root {
+  /* Fonts */
+  --font-lcd: "VT323", monospace;          /* the blue screen */
+  --font-ui: "Silkscreen", monospace;      /* small labels and buttons */
+  --size-time: 44px;
+  --size-marquee: 27px;
+  --size-playlist: 20px;
+  --size-label: 12px;
+  --size-tiny: 10px;
+  --size-start: 40px;
+
+  /* Page */
+  --page-color: #050a18;
+  --decor-image: none;                     /* desktop art, e.g. url("../assets/...") */
+
+  /* Start screen */
+  --start-background: radial-gradient(circle, #1a46a0, #050a18 70%);
+  --start-text: #cfe6ff;
+  --start-image-border: 3px solid #c6cfe0;
+  --start-image-glow: 0 0 0 1px #0d1733, 0 0 30px rgba(110, 170, 255, 0.5);
+
+  /* MATERIAL 1: brushed metal (the shell).
+     Fine horizontal scratches over hard-edged bands of light and dark. */
+  --metal-scratches: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 .05 0 0 0 0 .15 .9 0 0 0 -.28'/%3E%3C/filter%3E%3Crect width='240' height='120' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+  --metal: linear-gradient(#fbfcff 0, #c3cddf 14%, #9facc6 48%, #8492b1 50%, #a9b5cd 82%, #dde4f0);
+  --metal-dark: linear-gradient(#39466a 0, #6d7b9e 16%, #7f8daf 55%, #5c6a8e);
+  --metal-text: #121c3a;
+  --engraved: 0 1px 0 rgba(255, 255, 255, 0.65);   /* makes labels look stamped in */
+  --edge: #0a1026;                                 /* near-black outline */
+  --raised: inset 0 1px 0 #ffffff, inset 1px 0 0 rgba(255, 255, 255, 0.6),
+            inset 0 -1px 0 #46547a, inset 0 -3px 3px rgba(20, 32, 70, 0.4);
+  --sunken: inset 0 2px 5px rgba(4, 9, 28, 0.85), 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shell-shadow: 0 2px 0 #1a2445, 0 18px 40px rgba(0, 0, 0, 0.65);
+  --shell-radius: 10px;
+
+  /* MATERIAL 2: chrome (round buttons, slider handles).
+     The hard line in the middle is a reflected horizon. */
+  --chrome: linear-gradient(#ffffff, #dbe3f1 30%, #a3b0cb 49%, #5f6e94 51%, #93a2c3 74%, #f0f5ff);
+  --chrome-hover: linear-gradient(#ffffff, #edf2fb 30%, #bac6de 49%, #7484ab 51%, #adbbd8 74%, #ffffff);
+  --chrome-pressed: linear-gradient(#5f6e94, #a3b0cb 60%, #dbe3f1);
+  --chrome-soft: linear-gradient(#ffffff, #dfe6f2 48%, #b4c0d8 50%, #e4ebf7);  /* wide buttons with text */
+  --chrome-ring: linear-gradient(#5a688d, #f6f9ff 55%, #ffffff);
+  --chrome-text: #0e1836;
+  --tray: linear-gradient(#1a2445, #3b4970);       /* dark channel the buttons sit in */
+
+  /* MATERIAL 3: gel (Play, the EQ light, link buttons).
+     A bright cap on top, glowing from underneath. */
+  --gel-cap: linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.22));
+  --gel-blue: radial-gradient(ellipse 75% 60% at 50% 108%, #7fe9ff, rgba(60, 160, 255, 0.55) 50%, transparent), linear-gradient(#0a3aa8, #0b2f8f 50%, #1565d8);
+  --gel-navy: radial-gradient(ellipse 70% 65% at 50% 115%, #5b9bf0, transparent), linear-gradient(#22356e, #101d49 50%, #1b3272);
+  --gel-orange: radial-gradient(ellipse 75% 65% at 50% 112%, #ffc94a, rgba(255, 160, 30, 0.5) 55%, transparent), linear-gradient(#e86400, #b83f00 50%, #d95f00);
+  --gel-text: #ffffff;
+  --gel-text-dim: #b7cdf3;
+  --gel-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  --light-on: radial-gradient(circle at 40% 30%, #fff6c9, #ffa21f 45%, #c84f00);
+  --light-off: radial-gradient(circle at 40% 30%, #8a93ad, #2c3657);
+  --light-glow: 0 0 7px 1px rgba(255, 160, 40, 0.95);
+
+  /* Title bars */
+  --title-background:
+    linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08) 48%, transparent 50%),
+    linear-gradient(90deg, #0b1b55, #2c62cc 50%, #0b1b55);
+  --title-grip: repeating-linear-gradient(rgba(255, 255, 255, 0.5) 0 1px, rgba(0, 0, 0, 0.45) 1px 2px, transparent 2px 4px);
+  --title-text: #ffffff;
+
+  /* Blue screen */
+  --lcd-background:
+    repeating-linear-gradient(rgba(0, 0, 0, 0.17) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 80% 90% at 50% 115%, #3f9bff, transparent 75%),
+    linear-gradient(#04103d, #0a2a80 55%, #1450b8);
+  --lcd-glass: linear-gradient(172deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 34%, transparent 35%);
+  --lcd-text: #dff1ff;
+  --lcd-dim: #b2d2fb;
+  --lcd-glow: 0 0 3px rgba(190, 225, 255, 0.8), 0 0 11px rgba(80, 170, 255, 0.95);
+  --lcd-error: #ffc2a8;
+  --lcd-chip: #cfe7ff;
+  --lcd-chip-text: #0c2c78;
+  --lcd-highlight: linear-gradient(rgba(170, 215, 255, 0.5), rgba(80, 150, 255, 0.3) 48%, rgba(20, 90, 220, 0.35) 50%, rgba(90, 180, 255, 0.5));
+  --lcd-bezel: 0 0 0 1px #000516, 0 0 0 3px #66759c, 0 0 0 4px #f3f7ff;   /* rings around the glass */
+  --lcd-depth: inset 0 0 14px rgba(0, 4, 30, 0.95), inset 0 3px 8px rgba(0, 0, 0, 0.8);
+
+  /* Visualizer. --vis-blocks slices the bars into LED blocks. */
+  --vis-bar-top: #ffffff;
+  --vis-bar-bottom: #37b6ff;
+  --vis-peak: #ffd25e;
+  --vis-blocks: repeating-linear-gradient(to top, #000 0 3px, transparent 3px 4px);
+
+  /* Sliders */
+  --groove-background: linear-gradient(#02071a, #1c2b5a);
+  --groove-background-vertical: linear-gradient(90deg, #02071a, #1c2b5a);
+  --slot: rgba(8, 16, 48, 0.3);            /* column behind each EQ slider */
+
+  /* Effects */
+  --focus-color: #ff9a2e;
+  --focus-width: 2px;
+  --pulse-color: rgba(255, 170, 60, 1);
+  --pulse-time: 1.8s;
+  --background-fade: 1.2s;                 /* crossfade between track backgrounds */
+  --start-fade: 0.45s;
+  --start-scale: 0.94;                     /* player grows from this size on start */
+}
+
+/* ============================================================
+   PART 2: WHERE THOSE VALUES ARE USED
+   ============================================================ */
+body {
+  background: var(--page-color);
+  color: var(--metal-text);
+  font-family: var(--font-ui);
+  font-size: var(--size-label);
+  line-height: 1.1;
+}
+h1, h2 { font-size: inherit; font-weight: normal; }
+
+:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: 2px; }
+
+.bg-layer { transition: opacity var(--background-fade) ease; }
+.decor-layer { background: var(--decor-image) center / cover no-repeat; }
+
+/* Start screen, and the player's fade/scale-in */
+.start-screen {
+  background: var(--start-background);
+  color: var(--start-text);
+  border: 0;
+  transition: opacity var(--start-fade) ease, visibility var(--start-fade);
+}
+.start-screen:focus-visible { outline-offset: -8px; }
+.start-image { border: var(--start-image-border); border-radius: var(--shell-radius); box-shadow: var(--start-image-glow); }
+.start-text { font-family: var(--font-lcd); font-size: var(--size-start); text-shadow: var(--lcd-glow); }
+
+.stage {
+  opacity: 0;
+  transform: scale(var(--start-scale));
+  transition: opacity var(--start-fade) ease, transform var(--start-fade) ease;
+}
+.is-started .stage { opacity: 1; transform: none; }
+
+/* ---------- Brushed metal shell ---------- */
+.panel {
+  background: var(--metal-scratches), var(--metal);
+  border: 1px solid var(--edge);
+  border-radius: var(--shell-radius);
+  box-shadow: var(--raised), var(--shell-shadow);
+  text-shadow: var(--engraved);
+}
+.deck { position: relative; z-index: 1; border-radius: var(--shell-radius) var(--shell-radius) 20px 20px; }
+
+.title-bar {
+  background: var(--title-background);
+  color: var(--title-text);
+  text-shadow: var(--gel-text-shadow);
+  border-bottom: 1px solid var(--edge);
+  border-radius: calc(var(--shell-radius) - 1px) calc(var(--shell-radius) - 1px) 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+/* Grip lines on both sides of the name */
+.title-bar::before, .title-bar::after {
+  content: ""; flex: 1; height: 8px;
+  background: var(--title-grip);
+}
+.window-button {
+  background: var(--chrome); color: var(--chrome-text);
+  border: 1px solid var(--edge); border-radius: 4px;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+/* ---------- Glass screens ---------- */
+.lcd, .playlist, .cover-frame {
+  position: relative;
+  background: var(--lcd-background);
+  color: var(--lcd-text);
+  text-shadow: none;
+  border: 0;
+  border-radius: 9px;
+  margin: 4px;                             /* room for the bezel rings */
+  box-shadow: var(--lcd-depth), var(--lcd-bezel);
+}
+.cover-frame { width: auto; }
+.cover { border-radius: 5px; }
+/* Reflection lying across the glass */
+.lcd::after, .cover-frame::after, .playlist::after {
+  content: ""; position: absolute; inset: 1px;
+  background: var(--lcd-glass);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.playlist::after { opacity: 0.5; }
+
+.lcd-time {
+  background: none; border: 0; color: inherit;
+  font-family: var(--font-lcd); font-size: var(--size-time); line-height: 1;
+  text-shadow: var(--lcd-glow);
+}
+.lcd-info { font-size: var(--size-tiny); }
+.lcd-chip { background: var(--lcd-chip); color: var(--lcd-chip-text); font-weight: normal; border-radius: 2px; box-shadow: 0 0 6px rgba(110, 185, 255, 0.8); }
+.lcd-type { border: 1px solid; border-radius: 2px; }
+.visualizer { -webkit-mask-image: var(--vis-blocks); mask-image: var(--vis-blocks); }
+.marquee {
+  font-family: var(--font-lcd); font-size: var(--size-marquee);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  text-shadow: var(--lcd-glow);
+}
+.marquee.is-static { color: var(--lcd-error); }
+
+/* ---------- Chrome buttons ---------- */
+.button {
+  background: var(--chrome-soft); color: var(--chrome-text);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  text-shadow: var(--engraved);
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 3px rgba(5, 10, 35, 0.5);
+}
+@media (hover: hover) {
+  .button:hover:not(:disabled) { background: var(--chrome-hover); }
+}
+.button:active:not(:disabled) { background: var(--chrome-pressed); box-shadow: var(--sunken); }
+
+/* Round buttons: a ball inside a polished ring, sitting in a dark tray */
+.controls { background: var(--tray); border-radius: 99px; box-shadow: var(--sunken); }
+.button.round, .button.round:hover:not(:disabled), .button.round:active:not(:disabled) {
+  position: relative;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: var(--chrome) padding-box, var(--chrome-ring) border-box;
+  box-shadow: 0 0 0 1px var(--edge), 0 3px 5px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(10, 18, 50, 0.65), inset 0 -3px 5px rgba(255, 255, 255, 0.55);
+}
+.button.round svg { position: relative; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.75)); }
+.button.round:active:not(:disabled) { background: var(--chrome-pressed) padding-box, var(--chrome-ring) border-box; }
+
+/* Play is always blue gel, and glows while music plays */
+.controls #btn-play.round { background: var(--gel-blue) padding-box, var(--chrome-ring) border-box; color: var(--gel-text); }
+.controls #btn-play.round svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
+[data-state="playing"] #btn-play.round { box-shadow: 0 0 0 1px var(--edge), 0 0 14px 3px rgba(70, 180, 255, 0.95), inset 0 0 0 1px rgba(10, 18, 50, 0.65); }
+[data-state="paused"] #btn-pause { color: #0a4fd0; }
+
+/* The shiny cap: sharp-edged highlight on the top half */
+.round::before, .link-button::before {
+  content: ""; position: absolute;
+  background: var(--gel-cap);
+  pointer-events: none;
+}
+.round::before { left: 14%; right: 14%; top: 4%; height: 42%; border-radius: 50% 50% 46% 46%; }
+.round:active::before { opacity: 0.4; }
+
+.eq-toggle[aria-expanded="true"] { background: var(--chrome-pressed); box-shadow: var(--sunken); }
+
+/* Indicator light on the EQ's ON button */
+#eq-power { gap: 7px; }
+#eq-power::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: var(--light-off);
+}
+#eq-power[aria-pressed="true"]::before { background: var(--light-on); box-shadow: var(--light-glow); }
+
+.speaker { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7)); }
+
+/* ---------- Sliders: chrome handle with a grip line, in a deep slot ---------- */
+.slider::-webkit-slider-runnable-track { background: var(--groove-background); border-radius: 99px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); }
+.slider::-moz-range-track { background: var(--groove-background); border-radius: 99px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); }
+.slider-vertical::-webkit-slider-runnable-track { background: var(--groove-background-vertical); box-shadow: 1px 0 0 rgba(255, 255, 255, 0.5); }
+.slider-vertical::-moz-range-track { background: var(--groove-background-vertical); box-shadow: 1px 0 0 rgba(255, 255, 255, 0.5); }
+.slider::-webkit-slider-thumb {
+  background: linear-gradient(90deg, #16214a, #ffffff) center / 2px 6px no-repeat, var(--chrome);
+  border: 1px solid var(--edge); border-radius: 5px;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.slider::-moz-range-thumb {
+  background: linear-gradient(90deg, #16214a, #ffffff) center / 2px 6px no-repeat, var(--chrome);
+  border: 1px solid var(--edge); border-radius: 5px;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.slider-vertical::-webkit-slider-thumb { background: linear-gradient(#16214a, #ffffff) center / 8px 2px no-repeat, var(--chrome); }
+.slider-vertical::-moz-range-thumb { background: linear-gradient(#16214a, #ffffff) center / 8px 2px no-repeat, var(--chrome); }
+
+/* ---------- Equalizer drawer: darker metal, tucked under the deck ---------- */
+.eq-panel {
+  background: var(--metal-scratches), var(--metal-dark);
+  color: #ffffff;
+  text-shadow: var(--gel-text-shadow);
+  border: 1px solid var(--edge); border-top: 0;
+  border-radius: 0 0 14px 14px;
+  box-shadow: inset 0 14px 14px -8px rgba(2, 6, 26, 0.85), inset 1px 0 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.4), var(--shell-shadow);
+}
+.eq-band, .eq-scale { font-size: var(--size-tiny); }
+/* Slot behind each slider, with a mark at zero */
+.eq-band .slider {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)) center / calc(100% - 8px) 1px no-repeat,
+    linear-gradient(var(--slot), var(--slot)) center / calc(100% - 4px) 100% no-repeat;
+}
+.drawer-tab {
+  background: var(--metal);
+  color: var(--metal-text);
+  text-shadow: var(--engraved);
+  border: 1px solid var(--edge); border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+/* ---------- Playlist ---------- */
+.playlist { font-family: var(--font-lcd); font-size: var(--size-playlist); overflow: hidden; }
+.track { background: none; border: 0; color: inherit; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.track[aria-current="true"] { background: var(--lcd-highlight); }
+.track:focus-visible { outline-offset: -3px; }
+.track-tag { font-family: var(--font-ui); font-size: var(--size-tiny); border: 1px solid; border-radius: 2px; }
+.track-duration { color: var(--lcd-dim); }
+
+/* ---------- Links: wet-look gel ---------- */
+.link-button, .link-button:hover:not(:disabled) {
+  position: relative; overflow: hidden;
+  background: var(--gel-navy);
+  color: var(--gel-text);
+  text-shadow: var(--gel-text-shadow);
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px rgba(150, 190, 255, 0.4), 0 1px 0 #ffffff, 0 3px 5px rgba(5, 10, 35, 0.55);
+}
+.link-button::before { left: 12px; right: 12px; top: 2px; height: 38%; border-radius: 99px; opacity: 0.45; }
+.link-button:disabled { color: var(--gel-text-dim); }
+.link-note { font-size: var(--size-tiny); }
+.link-button:first-child,
+.link-button:first-child:hover:not(:disabled) { background: var(--gel-orange); color: var(--gel-text); }
+.link-button:not(:disabled):hover { filter: brightness(1.15); }
+
+/* Gentle pulse on PRE-SAVE after the last track */
+.is-highlighted { animation: pulse var(--pulse-time) ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 20px 6px var(--pulse-color); } }
+
+/* Visitors who asked their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .marquee-copy { animation: none; }
+  .is-highlighted { animation: none; box-shadow: 0 0 20px 6px var(--pulse-color); }
+}

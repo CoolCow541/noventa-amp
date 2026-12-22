@@ -1,0 +1,260 @@
+/* ============================================================
+   BASE.CSS: layout and structure ONLY
+   Sizes, positions, show/hide. No colors, fonts or decoration:
+   those all live in skin.css.
+   Written phone-first; desktop changes are at the bottom.
+   ============================================================ */
+
+:root {
+  --touch: 44px;          /* smallest comfortable tap size */
+  --gap: 8px;
+  --player-width: 470px;  /* player width on desktop */
+  --groove: 6px;          /* slider track thickness */
+  --thumb-long: 28px;     /* slider handle size */
+  --thumb-short: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body { margin: 0; min-height: 100vh; min-height: 100dvh; }
+
+h1, h2, p, ol { margin: 0; padding: 0; }
+ol { list-style: none; }
+
+button, input { font: inherit; margin: 0; }
+button, a { touch-action: manipulation; cursor: pointer; }
+button:disabled { cursor: default; }
+svg { display: block; fill: currentColor; }
+
+[hidden] { display: none !important; }
+
+/* Hidden on screen, still read aloud by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Backgrounds and decorative layer ---------- */
+.backgrounds, .bg-layer, .decor-layer { position: fixed; inset: 0; }
+.backgrounds { z-index: 0; }
+.bg-layer {
+  opacity: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.bg-layer.is-visible { opacity: 1; }
+.decor-layer { z-index: 1; display: none; pointer-events: none; }
+
+/* ---------- Start screen ---------- */
+.start-screen {
+  position: fixed; inset: 0; z-index: 10;
+  width: 100%;
+  padding: 24px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+.start-image { width: min(60vw, 40vh, 280px); aspect-ratio: 1; object-fit: cover; }
+.start-note { max-width: 40ch; }
+.is-started .start-screen { opacity: 0; visibility: hidden; }
+
+/* ---------- Page layout ---------- */
+.stage {
+  position: relative; z-index: 2;
+  min-height: 100vh; min-height: 100dvh;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+           max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: var(--gap);
+}
+.player, .panel { width: 100%; max-width: var(--player-width); }
+.panel { padding: 0 var(--gap) var(--gap); }
+
+/* ---------- Title bars (stretch to the panel's edges) ---------- */
+.title-bar {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 24px;
+  margin: 0 calc(var(--gap) * -1) var(--gap);
+  gap: 8px;
+  padding: 0 52px 0 10px;
+}
+.title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title-bar:not(:has(.window-buttons)) { padding: 0 10px; }
+.window-buttons { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 4px; }
+.window-button { width: 16px; height: 16px; padding: 3px; }
+
+/* ---------- Screen + the column beside it ---------- */
+.screen-row { display: flex; gap: 4px; }
+.lcd {
+  position: relative;
+  flex: 1; min-width: 0;
+  display: grid;
+  grid-template-columns: 12px auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 6px;
+  padding: 8px 10px;
+}
+.side { flex: none; width: 52px; display: flex; flex-direction: column; gap: 6px; }
+.cover-frame { width: 100%; aspect-ratio: 1; padding: 4px; overflow: hidden; }
+.cover { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.status-icon { display: none; width: 12px; height: 12px; }
+[data-state="playing"] .status-playing,
+[data-state="paused"]  .status-paused,
+[data-state="stopped"] .status-stopped,
+[data-state="error"]   .status-stopped { display: block; }
+
+.lcd-time { min-height: 52px; padding: 0; text-align: left; white-space: nowrap; }
+.lcd-info { display: grid; gap: 3px; justify-items: start; white-space: nowrap; }
+.lcd-chip, .lcd-type { display: inline-block; padding: 0 4px; }
+.visualizer { display: block; width: 100%; height: 48px; }
+
+/* Bottom line of the display */
+.marquee {
+  grid-column: 1 / -1;
+  display: flex; align-items: center;
+  overflow: hidden;
+  min-height: 34px;
+}
+/* Each copy slides left by exactly its own width, then the loop restarts */
+.marquee-copy {
+  flex: none;
+  min-width: 100%;
+  padding-right: 3em;
+  white-space: pre;
+  animation: marquee var(--marquee-time, 12s) linear infinite;
+}
+@keyframes marquee { to { transform: translateX(-100%); } }
+
+/* Error messages stay still so they are easy to read */
+.marquee.is-static .marquee-copy { animation: none; }
+.marquee.is-static .marquee-copy + .marquee-copy { display: none; }
+
+/* ---------- Sliders ---------- */
+.slider {
+  -webkit-appearance: none; appearance: none;
+  display: block;
+  width: 100%; min-width: 0;
+  height: var(--touch);
+  background: none;
+  cursor: pointer;
+  touch-action: none;  /* dragging moves the slider, not the page */
+}
+.slider:disabled { cursor: default; }
+
+.slider::-webkit-slider-runnable-track { height: var(--groove); }
+.slider::-moz-range-track { height: var(--groove); }
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: var(--thumb-long); height: var(--thumb-short);
+  margin-top: calc((var(--groove) - var(--thumb-short)) / 2);
+}
+.slider::-moz-range-thumb { width: var(--thumb-long); height: var(--thumb-short); }
+
+/* Vertical version, used by the equalizer (bottom = low, top = high) */
+.slider-vertical {
+  writing-mode: vertical-lr; direction: rtl;
+  width: 100%; height: 120px;
+}
+.slider-vertical::-webkit-slider-runnable-track { width: var(--groove); height: 100%; }
+.slider-vertical::-moz-range-track { width: var(--groove); height: 100%; }
+.slider-vertical::-webkit-slider-thumb {
+  width: var(--thumb-short); height: calc(var(--thumb-long) - 6px);
+  margin-top: 0;
+  margin-left: calc((var(--groove) - var(--thumb-short)) / 2);
+}
+.slider-vertical::-moz-range-thumb { width: var(--thumb-short); height: calc(var(--thumb-long) - 6px); }
+
+/* ---------- Buttons ---------- */
+.button {
+  display: flex; align-items: center; justify-content: center;
+  min-width: var(--touch); min-height: var(--touch);
+  padding: 0 10px;
+}
+.button svg { width: 18px; height: 18px; }
+.round { width: var(--touch); padding: 0; }
+.eq-toggle { width: 100%; padding: 0; }
+
+/* The volume drops to its own line on very narrow phones */
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.controls { display: flex; gap: 2px; padding: 4px; }
+.volume { flex: 1 1 76px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.volume label { flex: none; }
+.speaker { width: 16px; height: 16px; }
+
+/* ---------- Equalizer drawer: hangs below the deck, slightly narrower ---------- */
+.eq-panel { display: none; margin: 0 10px; padding: 10px 8px 0; }
+.eq-panel.is-open { display: flex; flex-direction: column; gap: 6px; }
+.drawer-tab { order: 3; align-self: center; padding: 4px 24px; }
+
+.eq-side { display: flex; align-items: center; gap: 6px; }
+.balance { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+
+.eq-main { flex: 1; min-width: 0; display: flex; gap: 4px; }
+.eq-scale {
+  flex: none; height: 120px;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end;
+}
+/* All ten sliders side by side, like the classic players */
+.eq-bands { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.eq-band { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+
+/* ---------- Playlist ---------- */
+.track {
+  display: flex; align-items: center; gap: var(--gap);
+  width: 100%; min-height: var(--touch);
+  padding: 4px 10px;
+  text-align: left;
+}
+.track-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track-tag { flex: none; padding: 0 5px; }
+.track-duration { flex: none; }
+
+/* ---------- Links ---------- */
+.links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: var(--gap); }
+.link-button { flex-direction: column; gap: 2px; min-height: 48px; text-align: center; text-decoration: none; }
+.link-button:first-child { grid-column: 1 / -1; }  /* PRE-SAVE gets the full row */
+
+/* Very narrow phones: drop the small readouts to keep the visualizer */
+@media (max-width: 359px) {
+  .lcd-info { display: none; }
+  .lcd { grid-template-columns: 12px auto minmax(0, 1fr); }
+}
+
+/* ============================================================
+   DESKTOP (640px and wider)
+   ============================================================ */
+@media (min-width: 640px) {
+  .decor-layer { display: block; }
+  .stage { padding: 24px; }
+  .side { width: 104px; }
+  .eq-toggle { display: none; }
+
+  /* Drawer always open: controls on the left, sliders on the right */
+  .eq-panel, .eq-panel.is-open {
+    display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 12px;
+    margin: 0 16px; padding: 12px 12px 0;
+  }
+  .eq-side { flex-direction: column; align-items: stretch; }
+  .balance { flex: none; }
+  .drawer-tab { grid-column: 1 / -1; justify-self: center; margin-top: 8px; }
+}
+
+/* Tighter spacing only where there is a mouse. Tablets and phones held
+   sideways keep the full 44px touch sizes. */
+@media (min-width: 640px) and (pointer: fine) {
+  .slider:not(.slider-vertical) { height: 30px; }
+  .slider-vertical, .eq-scale { height: 100px; }
+  .button-small { min-height: 26px; }
+  .link-button { min-height: 42px; }
+  .track { min-height: 32px; }
+}
