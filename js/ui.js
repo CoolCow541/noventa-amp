@@ -280,6 +280,17 @@
     else cover.removeAttribute("src");
   }
 
+  /* ---------- Phone lock screen: title, artist and cover of the current song ---------- */
+
+  function showOnLockScreen(i) {
+    if (!("mediaSession" in navigator) || !window.MediaMetadata) return; // older browsers
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: tracks[i].title,
+      artist: tracks[i].artist || CONFIG.artist,
+      artwork: tracks[i].cover ? [{ src: tracks[i].cover }] : []
+    });
+  }
+
   /* ---------- Playlist ---------- */
 
   const playlistItems = tracks.map((track, i) => {
@@ -370,6 +381,7 @@
     showTrackText();
     showInfo();
     showCover(i);
+    showOnLockScreen(i);
     showBackground(i);
   });
 
